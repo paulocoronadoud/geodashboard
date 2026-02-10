@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GeoDashboard - Bogotá</title>
+
+    <!-- Tailwind (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-4 gap-4 p-4">
+      <!-- Panel (opcional) -->
+      <aside class="lg:col-span-1 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+        <h1 class="text-xl font-semibold">GeoDashboard</h1>
+        <p class="text-sm text-slate-300 mt-1">Rotación de GeoJSON cada 3s.</p>
+
+        <div class="mt-4 space-y-3">
+          <div class="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
+            <div class="text-xs uppercase tracking-wide text-slate-400">GeoJSON actual</div>
+            <div id="currentGeojson" class="mt-1 text-sm break-all text-slate-200">(sin cargar)</div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button id="btnStart"
+              class="rounded-lg bg-slate-100 text-slate-900 px-3 py-2 text-sm font-medium hover:bg-white"
+              type="button">
+              Iniciar rotación
+            </button>
+
+            <button id="btnStop"
+              class="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium hover:bg-slate-800"
+              type="button">
+              Detener
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mapa -->
+      <main class="lg:col-span-3 rounded-xl border border-slate-800 overflow-hidden">
+        <div id="map" class="w-full h-[75vh] lg:h-[calc(100vh-2rem)]"></div>
+      </main>
+    </div>
+
+    <!-- Leaflet JS (DEBE ir antes de mapa.js porque mapa.js usa L) -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+
+    <!-- Tu clase en archivo aparte -->
+    <script src="./mapa.js"></script>
+
+    <!-- Inicialización (puede ser inline o en main.js) -->
+    <script>
+      // 1) Instancia
+      const visor = new GeoDashboardMap("map");
+      visor.cargarMapaBogota();
+
+      // 2) Lista de GeoJSON a rotar (ajusta rutas)
+      const GEOJSON_LIST = [
+        "./capas/2021.json",
+        "./capas/2022.json",
+        "./capas/2023.json",
+        "./capas/2024.json"
+      ];
+
+      // 3) UI (opcional)
+      const currentGeojsonEl = document.getElementById("currentGeojson");
+      const btnStart = document.getElementById("btnStart");
+      const btnStop = document.getElementById("btnStop");
+
+      btnStart.addEventListener("click", () => {
+        visor.iniciarRotacionGeojson(GEOJSON_LIST, 3000);
+        currentGeojsonEl.textContent = GEOJSON_LIST[0];
+      });
+
+      btnStop.addEventListener("click", () => {
+        visor.detenerRotacionGeojson();
+      });
+
+      // 4) Si quieres que arranque automáticamente al cargar:
+      // visor.iniciarRotacionGeojson(GEOJSON_LIST, 3000);
+      // currentGeojsonEl.textContent = GEOJSON_LIST[0];
+
+      // 5) (Opcional) actualizar el texto cada vez que cambie
+      //    Si quieres esto “bien”, te muestro cómo emitir eventos desde la clase.
+      const originalCargarGeojson = visor.cargarGeojson.bind(visor);
+      visor.cargarGeojson = async (url) => {
+        currentGeojsonEl.textContent = url;
+        return originalCargarGeojson(url);
+      };
+    </script>
+  </body>
+</html>
